@@ -1,0 +1,130 @@
+name: nhpark
+
+services:
+  db:
+    image: postgres:15
+    container_name: nhpark-db
+    environment:
+      POSTGRES_USER: nhpark
+      POSTGRES_PASSWORD: p@ssw0rd
+      POSTGRES_DB: nhpark
+    volumes:
+      - ./data:/docker-entrypoint-initdb.d:ro
+      - nhpark_db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nhpark -d nhpark || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-customer-service:
+    build:
+      context: ../nhpark-customer-service
+      dockerfile: Dockerfile
+    container_name: nhpark-customer-service
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nhpark
+      SPRING_DATASOURCE_USERNAME: nhpark
+      SPRING_DATASOURCE_PASSWORD: p@ssw0rd
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-address-service:
+    build:
+      context: ../nhpark-address-service
+      dockerfile: Dockerfile
+    container_name: nhpark-address-service
+    environment:
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nhpark
+      SPRING_DATASOURCE_USERNAME: nhpark
+      SPRING_DATASOURCE_PASSWORD: p@ssw0rd
+    ports:
+      - "8082:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-location-service:
+    build:
+      context: ../nhpark-location-service
+      dockerfile: Dockerfile
+    container_name: nhpark-location-service
+    environment:
+      SERVER_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nhpark
+      SPRING_DATASOURCE_USERNAME: nhpark
+      SPRING_DATASOURCE_PASSWORD: p@ssw0rd
+    ports:
+      - "8083:8083"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-vehicle-service:
+    build:
+      context: ../nhpark-vehicle-service
+      dockerfile: Dockerfile
+    container_name: nhpark-vehicle-service
+    environment:
+      SERVER_PORT: 8085
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nhpark
+      SPRING_DATASOURCE_USERNAME: nhpark
+      SPRING_DATASOURCE_PASSWORD: p@ssw0rd
+    ports:
+      - "8085:8085"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-ui:
+    build:
+      context: ../nhpark-ui
+      dockerfile: Dockerfile
+    container_name: nhpark-ui
+    ports:
+      - "8088:80"
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+  nhpark-booking-service:
+    build:
+      context: ../nhpark-booking-service
+      dockerfile: Dockerfile
+    container_name: nhpark-booking-service
+    environment:
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nhpark
+      SPRING_DATASOURCE_USERNAME: nhpark
+      SPRING_DATASOURCE_PASSWORD: p@ssw0rd
+    ports:
+      - "8084:8084"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nhpark-net
+      
+volumes:
+  nhpark_db_data:
+
+networks:
+  nhpark-net:
+    driver: bridge
