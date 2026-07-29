@@ -12,10 +12,6 @@ Quick start (from this folder)
 # build and start the canonical dev stack (db + services + ui)
 docker compose up -d --build
 
-# rebuild or restart a single service (example: booking)
-docker compose build nhpark-booking-service
-docker compose up -d nhpark-booking-service
-
 # inspect logs
 docker compose logs --tail 200 nhpark-ui
 
@@ -24,10 +20,8 @@ docker compose exec -T db psql -U nhpark -d nhpark -f /docker-entrypoint-initdb.
 docker compose exec -T db psql -U nhpark -d nhpark -f /docker-entrypoint-initdb.d/01-sample-data.sql
 
 # stop containers
-docker compose down
-
-# stop and remove volumes (forces fresh initialization on next start)
 docker compose down -v
+
 ```
 
 Important notes
@@ -35,13 +29,19 @@ Important notes
 - The stack uses a named volume `nhpark_db_data` to persist data across restarts; remove it with `docker compose down -v` when you need a fresh DB.
 - The Compose file creates a bridge network `nhpark-net`; per-service compose files can reference this network as `external: true` if you prefer running them standalone — create the network first with:
 
-```bash
-docker network create nhpark-net
-```
-
 Layout
 - `docker-compose.yml` — canonical dev stack
 - `data/` — SQL init scripts (`00-init.sql`, `01-sample-data.sql`)
 
 If you'd like, I can also:
 - update per-service compose files to reference the root network as `external: true`.
+
+Service URLs (for testing)
+
+- UI: http://localhost:8088/
+- Customer service: http://localhost:8081/customer
+- Address service: http://localhost:8082/address
+- Location service: http://localhost:8083/location
+- Booking service: http://localhost:8084/booking
+- Vehicle service: http://localhost:8085/vehicle
+- Postgres (psql): postgres://nhpark:p@ssw0rd@localhost:5432/nhpark
