@@ -2,7 +2,7 @@
 -- Truncate relevant tables and restart identity sequences so IDs begin at 1
 BEGIN;
 
-TRUNCATE TABLE booking, vehicle, locations, addresses, customers RESTART IDENTITY CASCADE;
+TRUNCATE TABLE booking, vehicle, location, addresses, customers RESTART IDENTITY CASCADE;
 
 INSERT INTO customers (name, email, dob, gender, phone_number) VALUES
   ('Alice Example','alice@example.com','1990-01-01','F','+1-555-0001'),
@@ -13,7 +13,7 @@ INSERT INTO addresses (street, city, province, postal_code, country, phone_numbe
   ('123 Main St','Springfield','IL','62701','USA','+1-555-1001',1),
   ('456 Oak Ave','Springfield','IL','62702','USA','+1-555-1002',2);
 
-INSERT INTO locations (description, address_id, customer_id) VALUES
+INSERT INTO location (loc_desc, addr_id, cust_id) VALUES
   ('Downtown Garage',1,1),
   ('Airport Lot',2,2);
 
